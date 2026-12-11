@@ -5,6 +5,10 @@ import WatchPage from './pages/WatchPage';
 import SearchResultsPage from './pages/SearchResultsPage';
 import ShortsPage from './pages/ShortsPage';
 import ChannelPage from './pages/ChannelPage';
+import SubscriptionsPage from './pages/SubscriptionsPage';
+import HistoryPage from './pages/HistoryPage';
+import PlaylistsPage from './pages/PlaylistsPage';
+import PlaylistDetailPage from './pages/PlaylistDetailPage';
 
 export default function App() {
   return (
@@ -15,6 +19,10 @@ export default function App() {
         <Route path="/results" element={<SearchResultsPage />} />
         <Route path="/shorts" element={<ShortsPage />} />
         <Route path="/channel/:handle" element={<ChannelPage />} />
+        <Route path="/subscriptions" element={<SubscriptionsPage />} />
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/playlists" element={<PlaylistsPage />} />
+        <Route path="/playlist/:id" element={<PlaylistDetailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
