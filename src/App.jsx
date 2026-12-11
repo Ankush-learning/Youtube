@@ -1,11 +1,14 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
+import HomePage from './pages/HomePage';
 
 export default function App() {
   return (
     <Layout>
-      <div className="p-6 text-sm text-[var(--yt-text-secondary)]">
-        Collapsible Sidebar, Mini Rail, and Mobile Drawer ready.
-      </div>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </Layout>
   );
 }
