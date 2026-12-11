@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import VideoPlayer from '../components/VideoPlayer';
 import VideoInfo from '../components/VideoInfo';
 import RelatedVideos from '../components/RelatedVideos';
+import CommentsSection from '../components/CommentsSection';
 
 export default function WatchPage() {
   const { id } = useParams();
@@ -105,6 +106,13 @@ export default function WatchPage() {
           <VideoInfo
             video={video}
             onSeekChapter={(sec) => {
+              playerRef.current?.seekTo(sec);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+          <CommentsSection
+            videoId={video.id}
+            onSeek={(sec) => {
               playerRef.current?.seekTo(sec);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
