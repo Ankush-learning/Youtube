@@ -4,6 +4,9 @@ import Sidebar from './Sidebar';
 import ShareModal from './ShareModal';
 import SavePlaylistModal from './SavePlaylistModal';
 import UploadModal from './UploadModal';
+import MiniPlayer from './MiniPlayer';
+import ToastContainer from './ToastContainer';
+import ShortcutsModal from './ShortcutsModal';
 import { useApp } from '../context/AppContext';
 
 export default function Layout({ children }) {
@@ -29,6 +32,9 @@ export default function Layout({ children }) {
       <ShareModal />
       <SavePlaylistModal />
       <UploadModal />
+      <MiniPlayer />
+      <ToastContainer />
+      <ShortcutsModal />
     </div>
   );
 }
