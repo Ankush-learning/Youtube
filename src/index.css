@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+:root {
+  --yt-bg: #ffffff;
+  --yt-bg-elevated: #f8f8f8;
+  --yt-surface: #f2f2f2;
+  --yt-surface-hover: #e5e5e5;
+  --yt-surface-active: #d9d9d9;
+  --yt-border: rgba(0, 0, 0, 0.1);
+  --yt-text: #0f0f0f;
+  --yt-text-secondary: #606060;
+  --yt-text-muted: #717171;
+  --yt-accent: #ff0000;
+  --yt-accent-hover: #cc0000;
+  --yt-chip-active-bg: #0f0f0f;
+  --yt-chip-active-text: #ffffff;
+  --yt-header-bg: rgba(255, 255, 255, 0.96);
+  --yt-menu-bg: #ffffff;
+  --yt-shadow: 0 4px 32px rgba(0, 0, 0, 0.12);
+}
+
+html.dark {
+  --yt-bg: #0f0f0f;
+  --yt-bg-elevated: #181818;
+  --yt-surface: #272727;
+  --yt-surface-hover: #3f3f3f;
+  --yt-surface-active: #525252;
+  --yt-border: rgba(255, 255, 255, 0.12);
+  --yt-text: #f1f1f1;
+  --yt-text-secondary: #aaaaaa;
+  --yt-text-muted: #888888;
+  --yt-accent: #ff0000;
+  --yt-accent-hover: #d90000;
+  --yt-chip-active-bg: #f1f1f1;
+  --yt-chip-active-text: #0f0f0f;
+  --yt-header-bg: rgba(15, 15, 15, 0.96);
+  --yt-menu-bg: #282828;
+  --yt-shadow: 0 8px 36px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--yt-bg);
+  color: var(--yt-text);
+  overflow-x: hidden;
+}
+
+/* YouTube-style custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(144, 144, 144, 0.45);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(144, 144, 144, 0.7);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.18s ease-out forwards;
+}
