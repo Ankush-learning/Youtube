@@ -9,6 +9,7 @@ import SubscriptionsPage from './pages/SubscriptionsPage';
 import HistoryPage from './pages/HistoryPage';
 import PlaylistsPage from './pages/PlaylistsPage';
 import PlaylistDetailPage from './pages/PlaylistDetailPage';
+import StudioPage from './pages/StudioPage';
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/playlists" element={<PlaylistsPage />} />
         <Route path="/playlist/:id" element={<PlaylistDetailPage />} />
+        <Route path="/studio" element={<StudioPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

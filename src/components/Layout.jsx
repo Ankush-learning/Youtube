@@ -3,6 +3,7 @@ import Header from './Header';
 import Sidebar from './Sidebar';
 import ShareModal from './ShareModal';
 import SavePlaylistModal from './SavePlaylistModal';
+import UploadModal from './UploadModal';
 import { useApp } from '../context/AppContext';
 
 export default function Layout({ children }) {
@@ -27,6 +28,7 @@ export default function Layout({ children }) {
       </div>
       <ShareModal />
       <SavePlaylistModal />
+      <UploadModal />
     </div>
   );
 }
