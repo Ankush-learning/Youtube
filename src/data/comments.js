@@ -1,4 +1,4 @@
-import { createAvatarDataUri } from '../utils/artwork';
+import { createAvatarDataUri } from '../utils/artwork.js';
 
 export const INITIAL_COMMENTS = {
   'vid-react-architecture': [

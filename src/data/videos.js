@@ -1,4 +1,4 @@
-import { createThumbnailDataUri } from '../utils/artwork';
+import { createThumbnailDataUri } from '../utils/artwork.js';
 
 const SAMPLE_STREAMS = {
   bunny: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',

@@ -1,4 +1,4 @@
-import { createAvatarDataUri, createBannerDataUri } from '../utils/artwork';
+import { createAvatarDataUri, createBannerDataUri } from '../utils/artwork.js';
 
 export const CHANNELS = [
   {
