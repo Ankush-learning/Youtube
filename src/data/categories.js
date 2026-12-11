@@ -1,0 +1,15 @@
+export const CATEGORIES = [
+  'All',
+  'Programming',
+  'AI & ML',
+  'Tech Reviews',
+  'Music',
+  'Gaming',
+  'Design',
+  'Science',
+  'Cinema',
+  'Cooking',
+  'Travel',
+  'Podcasts',
+  'Live',
+];
