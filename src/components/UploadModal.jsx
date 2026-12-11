@@ -4,6 +4,7 @@ import { X, UploadCloud, Film, ImagePlus, Sparkles, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CATEGORIES } from '../data/categories';
 import { createThumbnailDataUri } from '../utils/artwork';
+import { api } from '../api/client';
 
 const DEMO_VIDEO_URL =
   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4';
@@ -60,7 +61,7 @@ export default function UploadModal() {
     setUploadModalOpen(false);
   };
 
-  const handleVideoFile = (file) => {
+  const handleVideoFile = async (file) => {
     if (!file) return;
     const objectUrl = URL.createObjectURL(file);
     setVideoUrl(objectUrl);
@@ -76,6 +77,14 @@ export default function UploadModal() {
     };
     tempVideo.src = objectUrl;
     setStep('details');
+
+    // Persist file to Express /uploads if backend is running
+    try {
+      const uploaded = await api.uploadFile(file);
+      if (uploaded?.url) setVideoUrl(uploaded.url);
+    } catch {
+      // Keep local object URL fallback
+    }
   };
 
   const handleUseDemoClip = () => {

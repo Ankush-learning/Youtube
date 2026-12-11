@@ -4,6 +4,7 @@ import { INITIAL_VIDEOS } from '../data/videos';
 import { CHANNELS, CHANNEL_MAP } from '../data/channels';
 import { INITIAL_COMMENTS } from '../data/comments';
 import { createAvatarDataUri } from '../utils/artwork';
+import { api } from '../api/client';
 
 const AppContext = createContext(null);
 
@@ -78,6 +79,9 @@ export function AppProvider({ children }) {
   const [accountIndex, setAccountIndex] = useLocalStorage('yt_account_idx', 0);
   const currentUser = DEMO_ACCOUNTS[accountIndex] || DEMO_ACCOUNTS[0];
 
+  const [backendOnline, setBackendOnline] = useState(false);
+  const [channelsState, setChannelsState] = useState(CHANNELS);
+  const [dbVideos, setDbVideos] = useState(INITIAL_VIDEOS);
   const [userVideos, setUserVideos] = useLocalStorage('yt_user_videos', []);
   const [likedVideos, setLikedVideos] = useLocalStorage('yt_liked_videos', ['vid-react-architecture']);
   const [dislikedVideos, setDislikedVideos] = useLocalStorage('yt_disliked_videos', []);
@@ -120,6 +124,37 @@ export function AppProvider({ children }) {
   const [playlistModalVideoId, setPlaylistModalVideoId] = useState(null);
   const [shareModalVideoId, setShareModalVideoId] = useState(null);
 
+  // Hydrate from Express + SQLite backend on mount / account switch
+  useEffect(() => {
+    let active = true;
+    api
+      .bootstrap(currentUser.id)
+      .then((data) => {
+        if (!active) return;
+        setBackendOnline(true);
+        if (data.channels?.length) setChannelsState(data.channels);
+        if (data.videos?.length) {
+          setDbVideos(data.videos);
+          setUserVideos(data.videos.filter((v) => v.isUserUpload));
+        }
+        if (data.commentsByVideo) setCommentsByVideo(data.commentsByVideo);
+        if (data.playlists) setPlaylists(data.playlists);
+        if (data.subscriptions) setSubscriptions(data.subscriptions);
+        if (data.bellChannels) setBellChannels(data.bellChannels);
+        if (data.likedVideos) setLikedVideos(data.likedVideos);
+        if (data.dislikedVideos) setDislikedVideos(data.dislikedVideos);
+        if (data.watchLater) setWatchLater(data.watchLater);
+        if (data.watchHistory) setWatchHistory(data.watchHistory);
+        if (data.pollVotes) setPollVotes(data.pollVotes);
+      })
+      .catch(() => {
+        if (active) setBackendOnline(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUser.id]);
+
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -150,10 +185,15 @@ export function AppProvider({ children }) {
     addToast('Switched active account');
   }, [setAccountIndex, addToast]);
 
+  const channelMap = useMemo(
+    () => Object.fromEntries(channelsState.map((c) => [c.id, c])),
+    [channelsState]
+  );
+
   const allVideos = useMemo(() => {
-    const merged = [...userVideos, ...INITIAL_VIDEOS];
-    return merged;
-  }, [userVideos]);
+    if (backendOnline) return dbVideos;
+    return [...userVideos, ...INITIAL_VIDEOS];
+  }, [backendOnline, dbVideos, userVideos]);
 
   const visibleVideos = useMemo(
     () => allVideos.filter((v) => !hiddenVideos.includes(v.id)),
@@ -166,16 +206,20 @@ export function AppProvider({ children }) {
   );
 
   const getChannelById = useCallback(
-    (id) => CHANNEL_MAP[id] || CHANNELS[0],
-    []
+    (id) => channelMap[id] || CHANNEL_MAP[id] || channelsState[0],
+    [channelMap, channelsState]
   );
 
   const getChannelByHandle = useCallback(
     (handle) => {
-      const normalized = handle?.startsWith('@') ? handle.toLowerCase() : `@${(handle || '').toLowerCase()}`;
-      return CHANNELS.find((c) => c.handle.toLowerCase() === normalized || c.id === handle) || null;
+      const normalized = handle?.startsWith('@')
+        ? handle.toLowerCase()
+        : `@${(handle || '').toLowerCase()}`;
+      return (
+        channelsState.find((c) => c.handle.toLowerCase() === normalized || c.id === handle) || null
+      );
     },
-    []
+    [channelsState]
   );
 
   const toggleLikeVideo = useCallback(
@@ -184,13 +228,15 @@ export function AppProvider({ children }) {
       if (alreadyLiked) {
         setLikedVideos((prev) => prev.filter((id) => id !== videoId));
         addToast('Removed from Liked videos');
+        api.setReaction(videoId, currentUser.id, null).catch(() => {});
       } else {
         setLikedVideos((prev) => [videoId, ...prev.filter((id) => id !== videoId)]);
         setDislikedVideos((prev) => prev.filter((id) => id !== videoId));
         addToast('Added to Liked videos');
+        api.setReaction(videoId, currentUser.id, 'like').catch(() => {});
       }
     },
-    [likedVideos, setLikedVideos, setDislikedVideos, addToast]
+    [likedVideos, setLikedVideos, setDislikedVideos, addToast, currentUser.id]
   );
 
   const toggleDislikeVideo = useCallback(
@@ -198,13 +244,15 @@ export function AppProvider({ children }) {
       const alreadyDisliked = dislikedVideos.includes(videoId);
       if (alreadyDisliked) {
         setDislikedVideos((prev) => prev.filter((id) => id !== videoId));
+        api.setReaction(videoId, currentUser.id, null).catch(() => {});
       } else {
         setDislikedVideos((prev) => [videoId, ...prev.filter((id) => id !== videoId)]);
         setLikedVideos((prev) => prev.filter((id) => id !== videoId));
         addToast('Feedback recorded');
+        api.setReaction(videoId, currentUser.id, 'dislike').catch(() => {});
       }
     },
-    [dislikedVideos, setDislikedVideos, setLikedVideos, addToast]
+    [dislikedVideos, setDislikedVideos, setLikedVideos, addToast, currentUser.id]
   );
 
   const toggleLikeShort = useCallback(
@@ -229,7 +277,7 @@ export function AppProvider({ children }) {
 
   const toggleSubscribe = useCallback(
     (channelId) => {
-      const ch = CHANNEL_MAP[channelId];
+      const ch = channelMap[channelId] || CHANNEL_MAP[channelId];
       const isSub = subscriptions.includes(channelId);
       if (isSub) {
         setSubscriptions((prev) => prev.filter((id) => id !== channelId));
@@ -239,8 +287,9 @@ export function AppProvider({ children }) {
         setSubscriptions((prev) => [channelId, ...prev]);
         addToast(`Subscribed to ${ch?.name || 'channel'}`);
       }
+      api.toggleSubscription(currentUser.id, channelId).catch(() => {});
     },
-    [subscriptions, setSubscriptions, setBellChannels, addToast]
+    [channelMap, subscriptions, setSubscriptions, setBellChannels, addToast, currentUser.id]
   );
 
   const toggleBell = useCallback(
@@ -250,8 +299,9 @@ export function AppProvider({ children }) {
         enabled ? prev.filter((id) => id !== channelId) : [...prev, channelId]
       );
       addToast(enabled ? 'Notifications muted' : 'All notifications enabled');
+      api.setBell(currentUser.id, channelId, !enabled).catch(() => {});
     },
-    [bellChannels, setBellChannels, addToast]
+    [bellChannels, setBellChannels, addToast, currentUser.id]
   );
 
   const recordWatchHistory = useCallback(
@@ -266,22 +316,25 @@ export function AppProvider({ children }) {
           100
         );
       });
+      api.recordHistory(currentUser.id, videoId, progress).catch(() => {});
     },
-    [historyPaused, setWatchHistory]
+    [historyPaused, setWatchHistory, currentUser.id]
   );
 
   const removeHistoryItem = useCallback(
     (videoId) => {
       setWatchHistory((prev) => prev.filter((h) => h.videoId !== videoId));
       addToast('Removed from watch history');
+      api.removeHistory(currentUser.id, videoId).catch(() => {});
     },
-    [setWatchHistory, addToast]
+    [setWatchHistory, addToast, currentUser.id]
   );
 
   const clearWatchHistory = useCallback(() => {
     setWatchHistory([]);
     addToast('Watch history cleared');
-  }, [setWatchHistory, addToast]);
+    api.clearHistory(currentUser.id).catch(() => {});
+  }, [setWatchHistory, addToast, currentUser.id]);
 
   const toggleWatchLater = useCallback(
     (videoId) => {
@@ -293,8 +346,9 @@ export function AppProvider({ children }) {
         setWatchLater((prev) => [videoId, ...prev]);
         addToast('Saved to Watch Later');
       }
+      api.toggleWatchLater(currentUser.id, videoId).catch(() => {});
     },
-    [watchLater, setWatchLater, addToast]
+    [watchLater, setWatchLater, addToast, currentUser.id]
   );
 
   const createPlaylist = useCallback(
@@ -311,6 +365,7 @@ export function AppProvider({ children }) {
       };
       setPlaylists((prev) => [newPlaylist, ...prev]);
       addToast(`Created playlist "${trimmed}"`);
+      api.createPlaylist({ ...newPlaylist, initialVideoId }).catch(() => {});
       return newPlaylist;
     },
     [setPlaylists, addToast]
@@ -331,6 +386,7 @@ export function AppProvider({ children }) {
           };
         })
       );
+      api.togglePlaylistVideo(playlistId, videoId).catch(() => {});
     },
     [setPlaylists, addToast]
   );
@@ -339,6 +395,7 @@ export function AppProvider({ children }) {
     (playlistId) => {
       setPlaylists((prev) => prev.filter((pl) => pl.id !== playlistId));
       addToast('Playlist deleted');
+      api.deletePlaylist(playlistId).catch(() => {});
     },
     [setPlaylists, addToast]
   );
@@ -351,6 +408,7 @@ export function AppProvider({ children }) {
         prev.map((pl) => (pl.id === playlistId ? { ...pl, name: trimmed } : pl))
       );
       addToast('Playlist renamed');
+      api.renamePlaylist(playlistId, trimmed).catch(() => {});
     },
     [setPlaylists, addToast]
   );
@@ -359,7 +417,9 @@ export function AppProvider({ children }) {
     (term) => {
       const trimmed = term.trim();
       if (!trimmed) return;
-      setSearchHistory((prev) => [trimmed, ...prev.filter((t) => t.toLowerCase() !== trimmed.toLowerCase())].slice(0, 12));
+      setSearchHistory((prev) =>
+        [trimmed, ...prev.filter((t) => t.toLowerCase() !== trimmed.toLowerCase())].slice(0, 12)
+      );
     },
     [setSearchHistory]
   );
@@ -401,6 +461,7 @@ export function AppProvider({ children }) {
         [videoId]: [newComment, ...(prev[videoId] || [])],
       }));
       addToast('Comment posted');
+      api.addComment(videoId, newComment).catch(() => {});
     },
     [currentUser, setCommentsByVideo, addToast]
   );
@@ -425,6 +486,7 @@ export function AppProvider({ children }) {
         ),
       }));
       addToast('Reply posted');
+      api.addReply(commentId, newReply).catch(() => {});
     },
     [currentUser, setCommentsByVideo, addToast]
   );
@@ -436,6 +498,7 @@ export function AppProvider({ children }) {
         [videoId]: (prev[videoId] || []).filter((c) => c.id !== commentId),
       }));
       addToast('Comment deleted');
+      api.deleteComment(commentId).catch(() => {});
     },
     [setCommentsByVideo, addToast]
   );
@@ -451,6 +514,7 @@ export function AppProvider({ children }) {
         ),
       }));
       addToast('Comment updated');
+      api.editComment(commentId, trimmed).catch(() => {});
     },
     [setCommentsByVideo, addToast]
   );
@@ -465,12 +529,15 @@ export function AppProvider({ children }) {
         publishedAt: new Date().toISOString(),
         quality: '1080p',
         isNew: true,
+        isUserUpload: true,
         chapters: [],
         captions: [],
         ...videoPayload,
       };
       setUserVideos((prev) => [newVideo, ...prev]);
+      setDbVideos((prev) => [newVideo, ...prev]);
       addToast(`Published "${newVideo.title}"`, 'success');
+      api.createVideo(newVideo).catch(() => {});
       return newVideo;
     },
     [currentUser, setUserVideos, addToast]
@@ -479,7 +546,9 @@ export function AppProvider({ children }) {
   const deleteUserVideo = useCallback(
     (videoId) => {
       setUserVideos((prev) => prev.filter((v) => v.id !== videoId));
+      setDbVideos((prev) => prev.filter((v) => v.id !== videoId));
       addToast('Video deleted from Studio');
+      api.deleteVideo(videoId).catch(() => {});
     },
     [setUserVideos, addToast]
   );
@@ -487,7 +556,9 @@ export function AppProvider({ children }) {
   const updateUserVideo = useCallback(
     (videoId, updates) => {
       setUserVideos((prev) => prev.map((v) => (v.id === videoId ? { ...v, ...updates } : v)));
+      setDbVideos((prev) => prev.map((v) => (v.id === videoId ? { ...v, ...updates } : v)));
       addToast('Video details saved');
+      api.updateVideo(videoId, updates).catch(() => {});
     },
     [setUserVideos, addToast]
   );
@@ -500,11 +571,13 @@ export function AppProvider({ children }) {
     (postId, optionId) => {
       setPollVotes((prev) => ({ ...prev, [postId]: optionId }));
       addToast('Vote recorded');
+      api.votePoll(postId, currentUser.id, optionId).catch(() => {});
     },
-    [setPollVotes, addToast]
+    [setPollVotes, addToast, currentUser.id]
   );
 
   const value = {
+    backendOnline,
     theme,
     toggleTheme,
     sidebarOpen,
@@ -514,7 +587,7 @@ export function AppProvider({ children }) {
     currentUser,
     accounts: DEMO_ACCOUNTS,
     switchAccount,
-    channels: CHANNELS,
+    channels: channelsState,
     allVideos,
     visibleVideos,
     userVideos,

@@ -28,6 +28,7 @@ const WEEKLY_VIEWS = [
 
 export default function StudioPage() {
   const {
+    backendOnline,
     currentUser,
     userVideos,
     allVideos,
@@ -58,8 +59,18 @@ export default function StudioPage() {
           <img src={currentUser.avatar} alt={currentUser.name} className="w-12 h-12 rounded-full" />
           <div>
             <h1 className="text-2xl font-bold">Channel dashboard</h1>
-            <p className="text-xs text-[var(--yt-text-secondary)]">
-              {currentUser.name} ({currentUser.handle})
+            <p className="text-xs text-[var(--yt-text-secondary)] flex items-center gap-2">
+              <span>{currentUser.name} ({currentUser.handle})</span>
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                  backendOnline
+                    ? 'bg-emerald-500/15 text-emerald-400'
+                    : 'bg-amber-500/15 text-amber-400'
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${backendOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                {backendOnline ? 'SQLite DB connected' : 'Offline localStorage mode'}
+              </span>
             </p>
           </div>
         </div>
