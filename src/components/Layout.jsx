@@ -1,6 +1,8 @@
 import { useLocation } from 'react-router-dom';
 import Header from './Header';
 import Sidebar from './Sidebar';
+import ShareModal from './ShareModal';
+import SavePlaylistModal from './SavePlaylistModal';
 import { useApp } from '../context/AppContext';
 
 export default function Layout({ children }) {
@@ -23,6 +25,8 @@ export default function Layout({ children }) {
           {children}
         </main>
       </div>
+      <ShareModal />
+      <SavePlaylistModal />
     </div>
   );
 }

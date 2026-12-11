@@ -2,6 +2,8 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import VideoPlayer from '../components/VideoPlayer';
+import VideoInfo from '../components/VideoInfo';
+import RelatedVideos from '../components/RelatedVideos';
 
 export default function WatchPage() {
   const { id } = useParams();
@@ -23,7 +25,6 @@ export default function WatchPage() {
   const video = getVideoById(id);
   const initialTime = Number(searchParams.get('t')) || 0;
 
-  // Keep sidebar closed as overlay on watch page
   useEffect(() => {
     setSidebarOpen(false);
     setMiniPlayer(null);
@@ -101,30 +102,16 @@ export default function WatchPage() {
       <div className="max-w-[1680px] mx-auto px-3 sm:px-6 pt-4 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px] gap-6">
         <div className="min-w-0">
           {!theaterMode && playerNode}
-          <h1 className="mt-3.5 text-lg sm:text-xl font-bold leading-snug">{video.title}</h1>
+          <VideoInfo
+            video={video}
+            onSeekChapter={(sec) => {
+              playerRef.current?.seekTo(sec);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
         </div>
 
-        <aside className="min-w-0">
-          <p className="text-sm font-medium text-[var(--yt-text-secondary)] mb-3">Up next</p>
-          <div className="space-y-3">
-            {relatedVideos.slice(0, 6).map((item) => (
-              <Link
-                key={item.id}
-                to={`/watch/${item.id}`}
-                className="flex gap-2.5 group rounded-lg hover:bg-[var(--yt-surface)]/50 p-1 transition-colors"
-              >
-                <img
-                  src={item.thumbnail}
-                  alt={item.title}
-                  className="w-40 aspect-video rounded-lg object-cover shrink-0"
-                />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium line-clamp-2 leading-snug">{item.title}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </aside>
+        <RelatedVideos currentVideo={video} videos={relatedVideos} />
       </div>
     </div>
   );
