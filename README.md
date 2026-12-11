@@ -39,6 +39,18 @@ A full-featured, responsive **YouTube Clone** built across **16 structured, atom
 | **Phase 14** | Creator Studio analytics dashboard & interactive Video Upload modal |
 | **Phase 15** | Persistent floating Mini-Player, Toast notifications & Keyboard Shortcuts modal |
 | **Phase 16** | Production polish — Error Boundary, mobile bottom nav, dynamic titles & docs |
+| **Phase 17** | SQLite database schema (`node:sqlite`), auto-seeder & Express REST API (`server/`) |
+| **Phase 18** | React API client, Vite `/api` & `/uploads` proxy, Multer media uploads & live DB sync |
+| **Phase 19** | End-to-end SQLite API verification & full-stack documentation |
+
+---
+
+## Backend & SQLite Database (`server/`)
+
+The backend runs on **Express** (`http://localhost:4000`) backed by a real relational **SQLite** database (`server/youtube.db`, auto-created and seeded on first start using Node's built-in `node:sqlite`):
+
+- **Tables:** `channels`, `videos`, `comments`, `replies`, `playlists`, `playlist_videos`, `subscriptions`, `video_reactions`, `watch_later`, `watch_history`, `poll_votes`
+- **Key Endpoints:** `GET /api/health`, `GET /api/bootstrap`, `POST /api/upload`, `GET/POST/PATCH/DELETE /api/videos`, `POST /api/videos/:id/comments`, `POST /api/subscriptions/toggle`, `POST /api/playlists`, `POST /api/history`
 
 ---
 
