@@ -1,12 +1,11 @@
-import Header from './components/Header';
+import Layout from './components/Layout';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-[var(--yt-bg)] text-[var(--yt-text)]">
-      <Header />
-      <main className="p-6 text-center text-sm text-[var(--yt-text-secondary)]">
-        Header, live search autocomplete, voice search, notifications, and account switcher ready.
-      </main>
-    </div>
+    <Layout>
+      <div className="p-6 text-sm text-[var(--yt-text-secondary)]">
+        Collapsible Sidebar, Mini Rail, and Mobile Drawer ready.
+      </div>
+    </Layout>
   );
 }
